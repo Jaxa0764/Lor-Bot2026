@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOR Medical Center - ENT Clinic</title>
+    <script>
+        // Redirect API requests to the running backend when index.html is opened as a local file (file://)
+        (function() {
+            const originalFetch = window.fetch;
+            window.fetch = function(url, options) {
+                if (typeof url === 'string' && url.startsWith('/api/') && window.location.protocol === 'file:') {
+                    url = 'http://127.0.0.1:8000' + url;
+                }
+                return originalFetch(url, options);
+            };
+        })();
+    </script>
+    <!-- Leaflet.js Map CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- QRCode.js Generator CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- html5-qrcode Scanner CDN -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Telegram WebApp Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Core stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- 1. DOCTOR-THEMED LOADING OVERLAY -->
+    <div id="loading-overlay">
+        <div class="loader-container">
+            <div class="stethoscope-pulse">
+                <div class="pulse-ring"></div>
+                <!-- Stethoscope medical SVG -->
+                <svg viewBox="0 0 512 512">
+                    <path d="M464 256h-80v-48c0-8.8-7.2-16-16-16s-16 7.2-16 16v48h-80c-8.8 0-16 7.2-16 16s7.2 16 16 16h80v48c0 8.8 7.2 16 16 16s16-7.2 16-16v-48h80c8.8 0 16-7.2 16-16s-7.2-16-16-16zm-208 0c0-106-86-192-192-192S72 150 72 256s86 192 192 192 192-86 192-192zm-320 0c0-70.6 57.4-128 128-128s128 57.4 128 128-57.4 128-128 128-128-57.4-128-128z"/>
+                </svg>
+            </div>
+            <h2 class="loader-title">LOR Medical Center</h2>
+            <p class="loader-subtitle">Preparing Premium ENT Healthcare...</p>
+        </div>
+    </div>
+
+    <!-- MAIN WRAPPER FOR TELEGRAM MINI APP -->
+    <div id="app-container">
+        
+        <!-- HEADER MODULE -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                    </svg>
+                </div>
+                <span class="logo-text">LOR Medical Center</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <!-- Admin login entry point -->
+                <button class="theme-toggle-btn" id="admin-login-trigger" title="Admin Dashboard">
+                    🔑
+                </button>
+                <button class="theme-toggle-btn" id="theme-toggle" title="Switch Theme">
+                    🌙
+                </button>
+            </div>
+        </header>
+
+        <!-- PAGE 1 — HOME VIEW -->
+        <section id="page-home" class="page-view active">
+            <!-- Hero banner card -->
+            <div class="hero-card">
+                <span class="hero-badge">⭐ Elite ENT Clinic</span>
+                <h1 class="hero-title">Advanced Diagnostics & ENT Microsurgery</h1>
+                <p class="hero-subtitle">Experience absolute clinical relief for chronic sinusitis, breathing disorders, tonsils, and child ENT conditions.</p>
+                <button class="primary-btn" onclick="navigateTo('schedule')">
+                    📅 Schedule Consultation
+                </button>
+            </div>
+
+            <h3 class="section-title">🏥 Our Specialities</h3>
+            <div class="grid-2">
+                <div class="feature-card">
+                    <div class="feature-icon">📁</div>
+                    <h4>Deviated Septum</h4>
+                    <p>Micro-laser septoplasty corrections.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎤</div>
+                    <h4>Throat & Tonsils</h4>
+                    <p>Gentle pediatric tonsil removal.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎧</div>
+                    <h4>Hearing Care</h4>
+                    <p>Complete audiometry & hearing aid test.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👃</div>
+                    <h4>Sinus Block</h4>
+                    <p>Sinus rinses and micro-endoscopic scans.</p>
+                </div>
+            </div>
+
+            <!-- About Clinic section -->
+            <div class="info-block">
+                <h3 style="margin-bottom: 10px;">About Our Medical Center</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    LOR Medical Center is a state-of-the-art specialized Otolaryngology hospital. Equipped with elite German HD video endoscopes and precise surgical lasers, our clinic is committed to safe, pain-free diagnostics and rapid recovery.
+                </p>
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                    <div>
+                        <h4 style="color: var(--primary);">15+ Years</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-light);">Expert Doctors</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary);">12,000+</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-light);">Happy Patients</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary);">100%</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-light);">Safe Recovery</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News and Announcements section -->
+            <div class="info-block">
+                <h3 style="margin-bottom: 14px;">🔔 Clinic Announcements & News</h3>
+                <div class="news-card">
+                    <div class="news-date">May 24, 2026</div>
+                    <div class="news-title">Now offering Laser-Assisted Turbinoplasty</div>
+                    <p class="news-desc">Restoring continuous nasal breathing in under 20 minutes without hospital stays.</p>
+                </div>
+                <div class="news-card">
+                    <div class="news-date">May 18, 2026</div>
+                    <div class="news-title">New Pediatric Department Launch</div>
+                    <p class="news-desc">Special child-friendly ENT checkups under the guidance of pediatric expert Dr. Rustamova.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2 — DOCTOR SCHEDULE & APPOINTMENT BOOKING -->
+        <section id="page-schedule" class="page-view">
+            <h2 class="section-title">👨‍⚕️ Meet Our Specialists</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                View live schedules, check today's slot count, and instantly register your booking receipt.
+            </p>
+            
+            <!-- Quick Buttons for scanner and receipts -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="primary-btn" id="scanner-btn" style="flex: 1; justify-content: center; background: var(--accent);">
+                    📷 Scan QR Code
+                </button>
+                <button class="primary-btn" id="my-receipts-btn" style="flex: 1; justify-content: center; background: var(--panel-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                    🎟️ My Bookings
+                </button>
+            </div>
+
+            <!-- Scanner Camera Box (Displays when active) -->
+            <div id="scanner-overlay" style="display:none; margin-bottom:20px;">
+                <div class="receipt-card">
+                    <h3 style="margin-bottom:10px;">Verify Patient QR Code</h3>
+                    <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">Align the patient booking QR inside the camera frame below.</p>
+                    <div class="qr-scanner-box">
+                        <div id="reader"></div>
+                    </div>
+                    <button class="primary-btn" id="close-scanner" style="margin-top:15px; background:var(--danger);">
+                        Cancel Scan
+                    </button>
+                </div>
+            </div>
+
+            <!-- List of dynamic doctor cards -->
+            <div id="doctors-list-container">
+                <!-- Javascript will inject doctor profile cards here -->
+            </div>
+
+            <!-- Bookings List Container (Loads when patient requests receipts) -->
+            <div id="my-bookings-container" style="display:none; margin-top:20px;">
+                <h3 class="section-title">🎫 Active Bookings</h3>
+                <div id="bookings-receipts-inner"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 3 — PRICES & SERVICES -->
+        <section id="page-services" class="page-view">
+            <h2 class="section-title">🏷️ Medical Service Price List</h2>
+            
+            <!-- Search bar -->
+            <div class="search-bar-wrap">
+                <input type="text" id="services-search" class="form-control" placeholder="🔍 Search clinical operations, checkups, tests...">
+            </div>
+
+            <!-- Category tab navigation -->
+            <div class="category-tabs" id="services-category-tabs">
+                <div class="category-tab active" data-category="All">All Services</div>
+                <div class="category-tab" data-category="Consultation">Consultation</div>
+                <div class="category-tab" data-category="Operations">Operations</div>
+                <div class="category-tab" data-category="Tests">Tests</div>
+                <div class="category-tab" data-category="Room prices">Recovery Stay</div>
+                <div class="category-tab" data-category="Emergency services">Emergency</div>
+                <div class="category-tab" data-category="Additional expenses">Additional</div>
+            </div>
+
+            <!-- Pricing cards container -->
+            <div id="pricing-cards-container">
+                <!-- Javascript will render pricing cards here -->
+            </div>
+        </section>
+
+        <!-- PAGE 4 — LOCATION & FAQ -->
+        <section id="page-location" class="page-view">
+            <h2 class="section-title">📍 Location & Inquiries</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">
+                Find us easily, review operational details, or drop an instant contact inquiry.
+            </p>
+
+            <!-- Leaflet map -->
+            <div id="map-container"></div>
+
+            <!-- Clinic Contact details card -->
+            <div class="clinic-meta-box">
+                <div class="meta-line">
+                    <div class="meta-line-icon">📞</div>
+                    <div>
+                        <div class="meta-text-title">Phone Number</div>
+                        <a href="tel:+998901234567" class="meta-text-val" style="color:var(--primary); text-decoration:none;" id="settings-phone">+998 90 123 45 67</a>
+                    </div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-line-icon">💬</div>
+                    <div>
+                        <div class="meta-text-title">Telegram Support</div>
+                        <a href="https://t.me/LorMedicalSupport" target="_blank" class="meta-text-val" style="color:var(--primary); text-decoration:none;" id="settings-telegram">@LorMedicalSupport</a>
+                    </div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-line-icon">✉️</div>
+                    <div>
+                        <div class="meta-text-title">Clinic Email</div>
+                        <div class="meta-text-val" id="settings-email">info@lormedcenter.uz</div>
+                    </div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-line-icon">📍</div>
+                    <div>
+                        <div class="meta-text-title">Clinic Address</div>
+                        <div class="meta-text-val" id="settings-address">12 Chilanzar Street, Tashkent, Uzbekistan</div>
+                    </div>
+                </div>
+                <div class="meta-line">
+                    <div class="meta-line-icon">🕒</div>
+                    <div>
+                        <div class="meta-text-title">Working Hours</div>
+                        <div class="meta-text-val" id="settings-working-hours">Monday - Sunday: 09:00 AM - 06:00 PM</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinic Quick contact form -->
+            <div class="info-block">
+                <h3 style="margin-bottom:12px;">✉️ Leave Us a Message</h3>
+                <form id="contact-feedback-form">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" placeholder="+998 90 123 45 67" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message Details</label>
+                        <textarea class="form-control" style="resize:none; height:80px;" placeholder="How can our ENT doctors assist you today?" required></textarea>
+                    </div>
+                    <button type="submit" class="primary-btn" style="width:100%; justify-content:center;">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+
+            <!-- Interactive Clinic FAQs -->
+            <h3 class="section-title" style="margin-top:20px;">❓ Common Clinic FAQs</h3>
+            <div class="faq-list" id="faq-list-container">
+                <!-- FAQs will be injected here -->
+            </div>
+        </section>
+
+        <!-- FLOATING AI MEDICAL ASSISTANT BUBBLE (On the bottom left) -->
+        <div class="floating-ai-btn" id="ai-chat-trigger" title="Ask AI Assistant">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm1 10h3l-4 5-4-5h3V8h2v4z"/>
+            </svg>
+        </div>
+
+        <!-- AI CHAT WINDOW OVERLAY -->
+        <div id="ai-chat-window">
+            <div class="chat-header">
+                <div class="chat-avatar-wrap">
+                    <div class="chat-avatar">🤖</div>
+                    <div>
+                        <strong style="display:block; font-size:0.9rem;">ENT AI Chatbot</strong>
+                        <span style="font-size:0.7rem; opacity:0.85;">LOR Clinic Helper</span>
+                    </div>
+                </div>
+                <button class="modal-close-btn" id="close-ai-chat" style="color:white; font-size:1.2rem;">✕</button>
+            </div>
+            
+            <div class="chat-body" id="chat-messages-container">
+                <div class="chat-msg bot">
+                    Hello! I'm the LOR Medical Center assistant. How can I help you today? Ask me about doctor bios, clinic working hours, or checkup pricing!
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="form-control" style="flex-grow:1;" placeholder="Ask clinical hours, services, doctors...">
+                <button class="primary-btn" id="chat-send-btn" style="padding: 10px 16px;">
+                    Send
+                </button>
+            </div>
+        </div>
+
+        <!-- STICKY BOTTOM NAVIGATION BAR -->
+        <nav class="bottom-nav">
+            <a class="nav-item active" onclick="navigateTo('home')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                Home
+            </a>
+            <a class="nav-item" onclick="navigateTo('schedule')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                </svg>
+                Schedule
+            </a>
+            <a class="nav-item" onclick="navigateTo('services')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 8c-.83 0-1.5-.67-1.5-1.5S4.67 5 5.5 5 7 5.67 7 6.5 6.33 8 5.5 8z"/>
+                </svg>
+                Prices
+            </a>
+            <a class="nav-item" onclick="navigateTo('location')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+                Location
+            </a>
+        </nav>
+
+    </div> <!-- /#app-container -->
+
+
+    <!-- 2. SECURE CLINICAL APPOINTMENT RESERVATION MODAL -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="booking-doctor-name">Book Appointment</h3>
+                <button class="modal-close-btn" id="close-booking-modal">✕</button>
+            </div>
+            
+            <form id="appointment-booking-form">
+                <input type="hidden" id="booking-doctor-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="booking-patient-name" class="form-control" placeholder="Enter patient name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="booking-patient-phone" class="form-control" placeholder="+998 90 123 45 67" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Appointment Date</label>
+                    <input type="date" id="booking-date" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Available Slots (30 min sessions)</label>
+                    <div class="slots-grid" id="booking-slots-container">
+                        <!-- Slots will be dynamically computed -->
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn" style="width: 100%; justify-content: center; margin-top: 15px;">
+                    Confirm & Generate QR Code
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 3. DETAILED APPOINTMENT RECEIPT MODAL (Shows after booking or when scanned) -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-header">
+                <h3>🎟️ Appointment Receipt</h3>
+                <button class="modal-close-btn" id="close-receipt-modal">✕</button>
+            </div>
+            <div class="receipt-card">
+                <h2 id="receipt-booking-id" style="color:var(--primary); font-family:'Outfit',sans-serif; margin-bottom:8px;">LOR-123456</h2>
+                <div class="qr-placeholder" id="receipt-qr-code"></div>
+                <p style="font-size:0.75rem; color:var(--text-light); margin-bottom:15px;">Show this QR code at the clinic reception desk for quick check-in.</p>
+                
+                <div style="text-align:left; border-top:1px solid var(--border-color); padding-top:15px; display:flex; flex-direction:column; gap:8px;">
+                    <div>
+                        <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">Patient Name</span>
+                        <strong id="receipt-patient-name">Patient</strong>
+                    </div>
+                    <div>
+                        <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">ENT Specialist</span>
+                        <strong id="receipt-doctor-name">Doctor</strong>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr;">
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">Date</span>
+                            <strong id="receipt-date">Date</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">Time Slot</span>
+                            <strong id="receipt-time">Time</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <span style="font-size:0.75rem; color:var(--text-secondary); display:block;">Check-in Status</span>
+                        <span id="receipt-status" style="display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.8rem; font-weight:600; background:var(--accent-glow); color:var(--accent);">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 4. SECURE ADMIN PANEL LOGIN MODAL -->
+    <div class="modal-overlay" id="admin-login-modal">
+        <div class="modal-content" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>🔑 Secure Admin Portal</h3>
+                <button class="modal-close-btn" id="close-admin-login">✕</button>
+            </div>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="admin-username" class="form-control" required placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="admin-password" class="form-control" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="primary-btn" style="width:100%; justify-content:center; margin-top:10px;">
+                    Enter Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 5. FULL ADMIN CONTROL DASHBOARD OVERLAY -->
+    <div id="admin-overlay">
+        <div class="admin-wrapper">
+            
+            <header class="app-header" style="border-radius: 16px; margin-bottom: 24px;">
+                <div class="logo-section">
+                    <span class="logo-text" style="font-size: 1.4rem;">⚙️ Admin Control Panel</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="primary-btn" style="background: var(--danger); padding: 8px 16px;" id="admin-logout-btn">
+                        Logout
+                    </button>
+                    <button class="primary-btn" style="background: var(--panel-bg); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px 16px;" id="admin-exit-btn">
+                        Exit Panel
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard statistics widgets -->
+            <div class="stats-grid" id="admin-stats-container">
+                <div class="stat-card">
+                    <div class="stat-num" id="stat-total-bookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="stat-pending-bookings">0</div>
+                    <div class="stat-label">Pending Queues</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="stat-revenue">$0</div>
+                    <div class="stat-label">Est. Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="stat-total-doctors">0</div>
+                    <div class="stat-label">Active Doctors</div>
+                </div>
+            </div>
+
+            <!-- Chart.js and Analytics row -->
+            <div class="info-block" style="margin-bottom: 24px;">
+                <h3>📊 Live Appointment Booking Analytics</h3>
+                <div style="position: relative; height:200px; margin-top: 15px;">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Admin tab headers -->
+            <div class="admin-tab-nav">
+                <div class="admin-tab-btn active" data-admin-tab="appointments">Appointments</div>
+                <div class="admin-tab-btn" data-admin-tab="doctors">Doctors</div>
+                <div class="admin-tab-btn" data-admin-tab="services">Services</div>
+                <div class="admin-tab-btn" data-admin-tab="chatbot">AI Answers</div>
+                <div class="admin-tab-btn" data-admin-tab="settings">Clinic Settings</div>
+            </div>
+
+            <!-- ADMIN TAB 1: APPOINTMENTS QUEUE -->
+            <div class="admin-tab-panel active" id="admin-panel-appointments">
+                <h3>📅 Active Patient Queue</h3>
+                <div style="overflow-x:auto; margin-top:15px; border-radius:10px; border:1px solid var(--border-color);">
+                    <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.85rem;" id="admin-appointments-table">
+                        <thead>
+                            <tr style="background:var(--input-bg); border-bottom:1px solid var(--border-color);">
+                                <th style="padding:12px;">ID</th>
+                                <th style="padding:12px;">Patient</th>
+                                <th style="padding:12px;">Doctor</th>
+                                <th style="padding:12px;">Date & Time</th>
+                                <th style="padding:12px;">Status</th>
+                                <th style="padding:12px; text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Javascript dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 2: DOCTORS CRUD -->
+            <div class="admin-tab-panel" id="admin-panel-doctors">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3>👨‍⚕️ Staff Rosters</h3>
+                    <button class="primary-btn" style="padding:6px 14px; font-size:0.8rem;" id="admin-add-doctor-btn">
+                        + Add Doctor
+                    </button>
+                </div>
+                
+                <div id="admin-doctors-list" style="display:flex; flex-direction:column; gap:12px;">
+                    <!-- Doctors list with edit/delete buttons -->
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 3: SERVICES CRUD -->
+            <div class="admin-tab-panel" id="admin-panel-services">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3>🏷️ Service & Pricing Matrix</h3>
+                    <button class="primary-btn" style="padding:6px 14px; font-size:0.8rem;" id="admin-add-service-btn">
+                        + Add Service
+                    </button>
+                </div>
+                
+                <div style="overflow-x:auto; border-radius:10px; border:1px solid var(--border-color);">
+                    <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.85rem;" id="admin-services-table">
+                        <thead>
+                            <tr style="background:var(--input-bg); border-bottom:1px solid var(--border-color);">
+                                <th style="padding:12px;">Name</th>
+                                <th style="padding:12px;">Category</th>
+                                <th style="padding:12px;">Price</th>
+                                <th style="padding:12px; text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic service rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 4: CHATBOT FAQs CRUD -->
+            <div class="admin-tab-panel" id="admin-panel-chatbot">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3>🤖 AI Assistant FAQ triggers</h3>
+                    <button class="primary-btn" style="padding:6px 14px; font-size:0.8rem;" id="admin-add-faq-btn">
+                        + Add NLP Trigger
+                    </button>
+                </div>
+                
+                <div id="admin-chatbot-list" style="display:flex; flex-direction:column; gap:12px;">
+                    <!-- NLP keyword rows -->
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 5: CLINIC SETTINGS -->
+            <div class="admin-tab-panel" id="admin-panel-settings">
+                <h3>⚙️ Hospital & System Parameters</h3>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">Update clinic coordinates, phones, and bot configurations in real-time.</p>
+                <form id="admin-settings-form" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">Phone Support</label>
+                        <input type="text" id="admin-input-phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Telegram Support Bot Handle</label>
+                        <input type="text" id="admin-input-telegram" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Support Email</label>
+                        <input type="email" id="admin-input-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Physical Address</label>
+                        <input type="text" id="admin-input-address" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Working Hours</label>
+                        <input type="text" id="admin-input-hours" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Clinic Coordinates (Latitude, Longitude)</label>
+                        <input type="text" id="admin-input-coordinates" class="form-control" required placeholder="e.g. 41.2825,69.2133">
+                    </div>
+                    <button type="submit" class="primary-btn" style="width:100%; justify-content:center;">
+                        Save Parameters
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div> <!-- /#admin-overlay -->
+
+
+    <!-- 6. ADMIN CREATE/EDIT DOCTOR FORM MODAL -->
+    <div class="modal-overlay" id="admin-doctor-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="admin-doctor-modal-title">Add Doctor Profile</h3>
+                <button class="modal-close-btn" id="close-admin-doctor-modal">✕</button>
+            </div>
+            <form id="admin-doctor-form">
+                <input type="hidden" id="admin-doc-id">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="admin-doc-name" class="form-control" required placeholder="Dr. Axmedov">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Specialty</label>
+                    <input type="text" id="admin-doc-specialty" class="form-control" required value="Otolaryngologist (ENT)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Biography Details</label>
+                    <textarea id="admin-doc-info" class="form-control" style="resize:none; height:80px;" required></textarea>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label class="form-label">Shift Start Time</label>
+                        <input type="text" id="admin-doc-arrival" class="form-control" placeholder="09:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shift End Time</label>
+                        <input type="text" id="admin-doc-leaving" class="form-control" placeholder="18:00" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lunch Break Interval</label>
+                    <input type="text" id="admin-doc-lunch" class="form-control" placeholder="13:00-14:00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Photo Avatar URL</label>
+                    <input type="text" id="admin-doc-photo" class="form-control" placeholder="https://unsplash.com/...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telegram Handle Link</label>
+                    <input type="text" id="admin-doc-tg" class="form-control" placeholder="https://t.me/...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact Phone</label>
+                    <input type="text" id="admin-doc-phone" class="form-control" placeholder="+998 90 ...">
+                </div>
+                <button type="submit" class="primary-btn" style="width:100%; justify-content:center; margin-top:10px;">
+                    Save Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. ADMIN CREATE/EDIT SERVICE FORM MODAL -->
+    <div class="modal-overlay" id="admin-service-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="admin-service-modal-title">Add Medical Service</h3>
+                <button class="modal-close-btn" id="close-admin-service-modal">✕</button>
+            </div>
+            <form id="admin-service-form">
+                <input type="hidden" id="admin-srv-id">
+                <div class="form-group">
+                    <label class="form-label">Service Name</label>
+                    <input type="text" id="admin-srv-name" class="form-control" required placeholder="Laser Septoplasty">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="admin-srv-category" class="form-control" required>
+                        <option value="Consultation">Consultation</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Tests">Tests</option>
+                        <option value="Room prices">Room prices</option>
+                        <option value="Emergency services">Emergency services</option>
+                        <option value="Additional expenses">Additional expenses</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Price (USD)</label>
+                    <input type="number" step="0.01" id="admin-srv-price" class="form-control" required placeholder="450.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="admin-srv-desc" class="form-control" style="resize:none; height:60px;" placeholder="Service details..."></textarea>
+                </div>
+                <button type="submit" class="primary-btn" style="width:100%; justify-content:center; margin-top:10px;">
+                    Save Service
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. ADMIN CREATE/EDIT FAQ FORM MODAL -->
+    <div class="modal-overlay" id="admin-faq-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="admin-faq-modal-title">Add AI NLP FAQ Trigger</h3>
+                <button class="modal-close-btn" id="close-admin-faq-modal">✕</button>
+            </div>
+            <form id="admin-faq-form">
+                <input type="hidden" id="admin-faq-id">
+                <div class="form-group">
+                    <label class="form-label">Question</label>
+                    <input type="text" id="admin-faq-question" class="form-control" required placeholder="What are your working hours?">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Answer</label>
+                    <textarea id="admin-faq-answer" class="form-control" style="resize:none; height:80px;" required placeholder="Enter answer..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Search Keywords (Comma Separated)</label>
+                    <input type="text" id="admin-faq-keywords" class="form-control" placeholder="e.g. hours, open, times">
+                </div>
+                <button type="submit" class="primary-btn" style="width:100%; justify-content:center; margin-top:10px;">
+                    Save FAQ
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Core Frontend Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
