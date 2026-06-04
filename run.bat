@@ -6,7 +6,7 @@ echo ====================================================
 
 :: Set environment variables
 set TELEGRAM_BOT_TOKEN=8941322456:AAFBhjD40_BLhiJJah89OLOkAniH1UepZwA
-set MINI_APP_URL=http://127.0.0.1:8000/
+set MINI_APP_URL=https://lor-bot2026.vercel.app/
 
 :: Activate virtual environment if it exists, otherwise warn
 if exist "%~dp0venv\Scripts\activate.bat" (

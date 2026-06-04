@@ -12,30 +12,30 @@ logger = logging.getLogger(__name__)
 
 # Default demo bot token and local server URL (can be customized via Env Vars)
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8941322456:AAFBhjD40_BLhiJJah89OLOkAniH1UepZwA")
-WEBAPP_URL = os.getenv("MINI_APP_URL", "http://127.0.0.1:8000/")
+WEBAPP_URL = os.getenv("MINI_APP_URL", "https://lor-bot2026.vercel.app/")
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Sends a welcome message and an inline button to open the LOR Medical Center Mini App."""
     user = update.effective_user
-    username = user.first_name if user else "Valued Patient"
+    username = user.first_name if user else "Hurmatli mijoz"
     
     welcome_text = (
-        f"🏥 *Welcome to LOR Medical Center, {username}!*\n\n"
-        f"Your premier clinical destination for advanced Ear, Nose, and Throat (ENT) medical healthcare.\n\n"
-        f"✨ *Key Features inside our Mini App:*\n"
-        f"• 📅 Book appointments online in real-time\n"
-        f"• 👨‍⚕️ View comprehensive doctor schedules and bios\n"
-        f"• 💬 Chat with our AI Medical Assistant immediately\n"
-        f"• 🏷️ Browse our complete prices and service directories\n"
-        f"• 🎫 View booking dynamic QR codes and check-in\n\n"
-        f"Please click the button below to launch the Mini App!"
+        f"🏥 *LOR Medical Center klinikamizga xush kelibsiz, {username}!*\n\n"
+        f"Quloq, burun va tomoq (LOR) kasalliklarini davolash bo'yicha professional tibbiy markazimizga murojaat qilganingizdan xursandmiz.\n\n"
+        f"✨ *Mini ilovamizdagi qulayliklar:*\n"
+        f"• 📅 Shifokor qabuliga onlayn navbat olish\n"
+        f"• 👨‍⚕️ Shifokorlar ish jadvali va ma'lumotlari bilan tanishish\n"
+        f"• 💬 Bizning sun'iy intellekt yordamchimiz bilan maslahatlashish\n"
+        f"• 🏷️ Xizmatlar va narxlar ro'yxatini ko'rish\n"
+        f"• 🎫 QR-kodli chipta orqali tezkor ro'yxatdan o'tish\n\n"
+        f"Ilovani ochish uchun quyidagi tugmani bosing 👇"
     )
     
     # Inline keyboard containing the WebApp button
     keyboard = [
         [
             InlineKeyboardButton(
-                "🏥 Open LOR Medical Center",
+                "🏥 LOR Medical Center-ni ochish",
                 web_app=WebAppInfo(url=WEBAPP_URL)
             )
         ]
